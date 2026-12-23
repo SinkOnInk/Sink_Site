@@ -35,12 +35,11 @@ Add one entry per approved boost and push. It disappears from the site on its ow
 
 ## Hosting on Cloudflare
 
-1. Cloudflare dashboard → **Workers & Pages** → **Create** → **Pages** → **Import an existing Git repository**.
-2. Pick `SinkOnInk/Sink_Site`. Framework preset: **None**. Build command: leave empty. Build output directory: `/`.
-3. Deploy. Every push to `main` redeploys in about a minute.
-4. Add a custom domain under the project's **Custom domains** tab when you have one.
+Live at **https://sink-site.sinkonink.workers.dev**
 
-There's no build step. It's plain HTML, CSS and JS.
+A small Cloudflare Worker (`worker/index.js`, deployed as `sink-site`) serves the files straight from this repo's `main` branch. Push a change and it's live within about 5 minutes; `data/boosts.json` refreshes within about 30 seconds. Nothing to build.
+
+To use your own domain later: Cloudflare dashboard → Workers & Pages → sink-site → Settings → Domains & Routes → Add → Custom domain.
 
 ## Files
 
@@ -53,6 +52,7 @@ There's no build step. It's plain HTML, CSS and JS.
 | `feed.js` | the octopus's lines (edit freely) |
 | `data/boosts.json` | active Sonar Boosts |
 | `assets/octopus.js` | the mascot drawing |
+| `worker/index.js` | the Cloudflare Worker that serves the site |
 
 ## v2 ideas
 
