@@ -280,15 +280,6 @@
     });
   }
 
-  // the mascot, blinking now and then
-  function drawOcto(blink) {
-    $("octo").innerHTML = `<circle cx="400" cy="420" r="330" style="fill:var(--glow);opacity:.12"/>` + octopus(blink);
-  }
-  function blinkLoop() {
-    if (reduced) return;
-    setTimeout(() => { drawOcto(true); setTimeout(() => { drawOcto(false); blinkLoop(); }, 160); }, 3000 + Math.random() * 4000);
-  }
-
   // ---------------------------------------------------------------- run
   let first = true;
   async function refresh() {
@@ -303,9 +294,11 @@
   }
 
   renderStatic();
-  document.fonts.ready.then(() => drawOcto(false));
-  drawOcto(false);
-  blinkLoop();
+  Octi.mount($("octo"), {
+    zone: () => Math.max(0, currentZone),
+    lines: () => FEED.ambient[C.zones[Math.max(0, currentZone)].name] || [],
+    whisper: $("whisper"),
+  });
   refresh();
   loadBoosts();
   setInterval(refresh, 60_000);
