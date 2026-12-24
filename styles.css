@@ -206,8 +206,17 @@ h2 { font: 400 clamp(1.9rem, 4.2vw, 3rem)/1.08 var(--display); margin: 0 0 1rem;
 .fees-label { margin-top: 3.5rem; }
 .bars { display: grid; gap: .9rem; max-width: 50rem; margin-bottom: 1.4rem; }
 .bar { display: grid; grid-template-columns: 17rem minmax(0, 1fr) 3.2rem; gap: 1rem; align-items: center; font-size: .9rem; }
-.bar .track { height: 6px; background: var(--line); overflow: hidden; border-radius: 3px; }
+.bar .track { display: flex; gap: 2px; height: 6px; background: var(--line); overflow: hidden; border-radius: 3px; }
 .bar .track i { display: block; height: 100%; background: var(--c); box-shadow: 0 0 12px var(--c); border-radius: 3px; }
+/* the holders row opens to show its two parts */
+.bar-more summary { list-style: none; cursor: pointer; }
+.bar-more summary::-webkit-details-marker { display: none; }
+.bar-more summary .bar > span:first-child::after { content: "Where it comes from"; margin-left: .7rem; font-size: .72rem; color: var(--glow); border-bottom: 1px dotted currentColor; }
+.bar-more[open] summary .bar > span:first-child::after { content: "Hide"; }
+.bar-more summary:hover .bar > span:first-child { color: var(--text); }
+.split { list-style: none; margin: .9rem 0 .4rem; padding: 0 0 0 1rem; border-left: 1px solid var(--line-2); display: grid; gap: .7rem; }
+.split li { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); gap: .8rem; font-size: .88rem; color: var(--haze); }
+.split b { color: var(--c); font-weight: 600; font-variant-numeric: tabular-nums; }
 .bar b { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) { .bar { grid-template-columns: minmax(0, 1fr) 3.2rem; } .bar .track { grid-column: 1 / -1; grid-row: 2; } }
 

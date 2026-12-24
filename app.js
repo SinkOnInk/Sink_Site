@@ -1,7 +1,19 @@
 // The Descent: reads $SINK's burns straight from Ink and renders the page.
 // No wallet connection anywhere: everything here is public chain data.
 (() => {
-  const C = window.SINK_CONFIG, FEED = window.SINK_FEED;
+  // If a settings file ever fails to load, carry on with safe defaults so the
+  // page (and the octopus) still works.
+  const C = Object.assign({
+    token: "", agentWallets: [], autoBurnSources: [],
+    links: { buy: "https://www.hookit.fun/", x: "https://x.com/SinkOnInk", github: "https://github.com/SinkOnInk/Sink_Site" },
+    rpc: "https://rpc-gel.inkonchain.com", explorer: "https://explorer.inkonchain.com",
+    supply: 1_000_000_000, fallbackBlocks: 3_000, blockSeconds: 1, bigSink: 1_000_000,
+    zones: [{ name: "Surface", from: 0 }, { name: "Twilight", from: 0.5 }, { name: "Midnight", from: 2 }, { name: "Abyss", from: 5 }, { name: "Seafloor", from: 10 }],
+  }, window.SINK_CONFIG || {});
+  const FEED = window.SINK_FEED || {
+    ambient: { Surface: ["Bright water up here. Every trade above sends a little more of us down."], Twilight: ["The light is thinning."], Midnight: ["No sunlight reaches this far."], Abyss: ["Pressure everywhere. Quiet everywhere."], Seafloor: ["The bottom. Gold in the silt."] },
+    events: { agent: ["Octi-Agent dive: {amt} $SINK pulled under."], auto: ["Another {amt} $SINK drifting down."], holder: ["A holder sank {amt} $SINK."], big: ["Something heavy hit the water: {amt} $SINK."], zone: "We just crossed into the {zone}." },
+  };
   // Each page has only some sections. Lookups for sections that aren't on this
   // page return a detached stand-in, so the same code runs on every page.
   const spare = {};
@@ -267,18 +279,30 @@
   function renderStatic() {
     const zl = $("zone-list");
     C.zones.forEach((z) => zl.appendChild(el("li", null, z.name)));
+    // Each row: label, total %, and the coloured parts that make it up.
     const fees = [
-      ["Holders, as hourly ETH", 0.75, "#5CF2E0"],
-      ["Creator wallet: Octi-Agents, boosts, site, team", 1.25, "#C08CFF"],
-      ["Auto-burn", 0.5, "#F7CF55"],
-      ["Hookit and HKT holders", 0.4, "#ECEAF7"],
+      { label: "Holders", parts: [[0.75, "#5CF2E0"], [0.5, "#9B7BFF"]], more: [
+        ["0.75%", "#5CF2E0", "Paid to every holder as ETH, every hour, automatically. Built into the coin on Hookit."],
+        ["0.50%", "#9B7BFF", "Sent from the creator wallet to the Octi-Agents, who spend it on holders: buy-and-burns that push the depth, holder airdrops, and Sonar Boost bonuses. Every move is on-chain and shown on the Seafloor."],
+      ] },
+      { label: "Auto-burn", parts: [[0.5, "#F7CF55"]] },
+      { label: "Creator: team, site and development", parts: [[0.75, "#C08CFF"]] },
+      { label: "Hookit and HKT holders", parts: [[0.4, "#ECEAF7"]] },
     ];
     const bars = $("fee-bars");
-    for (const [label, v, c] of fees) {
-      const row = el("div", "bar"), track = el("span", "track"), fill = el("i");
-      fill.style.width = (v / 2.9) * 100 + "%"; row.style.setProperty("--c", c);
-      track.appendChild(fill); row.append(el("span", null, label), track, el("b", null, v + "%"));
-      bars.appendChild(row);
+    for (const f of fees) {
+      const total = Math.round(f.parts.reduce((s, [v]) => s + v, 0) * 100) / 100;
+      const row = el("div", "bar"), track = el("span", "track");
+      for (const [v, c] of f.parts) { const seg = el("i"); seg.style.width = (v / 2.9) * 100 + "%"; seg.style.setProperty("--c", c); track.appendChild(seg); }
+      const label = el("span", null, f.label);
+      row.append(label, track, el("b", null, total + "%"));
+      if (!f.more) { bars.appendChild(row); continue; }
+      // the holders row opens to show where its two parts come from
+      const box = el("details", "bar-more"), sum = el("summary");
+      sum.appendChild(row);
+      const list = el("ul", "split");
+      for (const [pct, c, text] of f.more) { const li = el("li"); li.style.setProperty("--c", c); li.append(el("b", null, pct), el("span", null, text)); list.appendChild(li); }
+      box.append(sum, list); bars.appendChild(box);
     }
     for (const id of ["buy-top", "buy-hero"]) { const a = $(id); a.href = C.links.buy; a.target = "_blank"; a.rel = "noopener"; }
     for (const id of ["x-handle", "x-foot"]) { const a = $(id); a.href = C.links.x; a.target = "_blank"; a.rel = "noopener"; }
@@ -312,20 +336,21 @@
     first = false;
   }
 
-  renderStatic();
-  if (has("octo")) Octi.mount($("octo"), {
+  const safely = (name, fn) => { try { fn(); } catch (e) { console.error(name + " failed", e); } };
+  safely("page setup", renderStatic);
+  if (has("octo")) safely("octopus", () => Octi.mount($("octo"), {
     theme: "neon",
     zone: () => Math.max(0, currentZone),
     lines: () => FEED.ambient[C.zones[Math.max(0, currentZone)].name] || [],
     whisper: $("whisper"),
-  });
+  }));
   const opt = (id) => document.getElementById(id);
-  FX.start({
+  safely("atmosphere", () => FX.start({
     grainEl: opt("grain"), snowCanvas: opt("snow"), torchEl: opt("torch"),
     markCanvas: opt("word"), markText: "SINK",
     waveCanvas: opt("wave"), soundBtn: opt("sound"),
     zone: () => Math.max(0, currentZone),
-  });
+  }));
   refresh();
   loadBoosts();
   setInterval(refresh, 60_000);
