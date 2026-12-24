@@ -9,6 +9,9 @@
   const has = (id) => !!document.getElementById(id);
   const isAddr = (a) => /^0x[0-9a-fA-F]{40}$/.test(a || "");
   const PREVIEW = !isAddr(C.token);
+  // Sample numbers only when asked for (?sample or ?depth=) or when opened from
+  // a computer. The public site before launch shows the real state: nothing yet.
+  const SAMPLE = PREVIEW && (/[?&](sample|depth)=?/.test(location.search) || location.protocol === "file:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname));
   const params = new URLSearchParams(location.search);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -94,6 +97,9 @@
     return { burned: TOTAL - supply, supply, burns, holders };
   }
 
+  function prelaunch() {
+    return { burned: 0n, supply: TOTAL, burns: [], holders: null };
+  }
   function sampleChain() {
     const pct = params.has("depth") ? Number(params.get("depth")) : 1.37;
     const burned = BigInt(Math.round(pct * 1e4)) * TOTAL / 1_000_000n;
@@ -225,7 +231,8 @@
   // ---------------------------------------------------------------- sonar boosts
   let boosts = [];
   async function loadBoosts() {
-    if (PREVIEW) {
+    if (PREVIEW && !SAMPLE) { boosts = []; }
+    else if (PREVIEW) {
       const now = Date.now();
       boosts = [
         { x: "deepdiver", wallet: "0x71C2000000000000000000000000000000004aE1", post: "#", start: new Date(now - 2.2 * 3.6e6).toISOString(), hours: 6 },
@@ -280,6 +287,11 @@
     $("ca").textContent = PREVIEW ? "not live yet" : C.token;
     $("ca-hero").textContent = PREVIEW ? "not live yet" : short(C.token);
     $("preview-note").hidden = !PREVIEW;
+    if (PREVIEW && !SAMPLE) {
+      $("preview-note").textContent = "$SINK hasn't launched yet. The live numbers appear here the moment it does.";
+      $("sink-empty").textContent = "Nothing has sunk yet. The descent begins at launch.";
+      $("boost-empty").textContent = "Sonar Boosts open after launch.";
+    }
     $("copy-ca").addEventListener("click", async () => {
       if (PREVIEW) { $("copy-note").textContent = "The contract address goes up at launch."; return; }
       try { await navigator.clipboard.writeText(C.token); $("copy-note").textContent = "Contract copied."; }
@@ -291,7 +303,7 @@
   let first = true;
   async function refresh() {
     let d;
-    try { d = PREVIEW ? sampleChain() : await readChain(); }
+    try { d = PREVIEW ? (SAMPLE ? sampleChain() : prelaunch()) : await readChain(); }
     catch (e) { console.error("Couldn't read the chain", e); return; }
     const zi = renderDepth(d);
     renderSinks(d.burns);
