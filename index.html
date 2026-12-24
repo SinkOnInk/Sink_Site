@@ -3,61 +3,64 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>$SINK — The Descent</title>
+<title>$SINK · The Descent</title>
 <meta name="description" content="Hold $SINK on Ink. Every trade sinks some to the seafloor and pays holders ETH every hour, straight to their wallets. Nothing to claim, nothing to connect.">
-<meta name="theme-color" content="#102F5A">
-<meta property="og:title" content="$SINK — The Descent">
+<meta name="theme-color" content="#030308">
+<meta property="og:title" content="$SINK · The Descent">
 <meta property="og:description" content="Every trade sinks. Every hour pays. Hold $SINK on Ink and ETH lands in your wallet hourly.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23F7CF55' stroke='%230B0F24' stroke-width='3'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' font-family='serif' fill='%230B0F24'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23030308'/%3E%3Ccircle cx='11' cy='15' r='4.5' fill='%23F6F1FF'/%3E%3Ccircle cx='21' cy='15' r='4.5' fill='%23F6F1FF'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/marcellus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body class="zone-surface">
 
-<div class="water" aria-hidden="true">
-  <svg class="bands" viewBox="0 0 1440 900" preserveAspectRatio="none">
-    <rect width="1440" height="900" fill="var(--w1)"/>
-    <path d="M0 150 C360 120 720 180 1080 150 C1260 135 1380 160 1440 150 V900 H0 Z" fill="var(--w2)"/>
-    <path d="M0 330 C360 300 720 360 1080 330 C1260 315 1380 340 1440 330 V900 H0 Z" fill="var(--w3)"/>
-    <path d="M0 520 C360 490 720 550 1080 520 C1260 505 1380 530 1440 520 V900 H0 Z" fill="var(--w4)"/>
-    <path d="M0 710 C360 680 720 740 1080 710 C1260 695 1380 720 1440 710 V900 H0 Z" fill="var(--w5)"/>
-  </svg>
-  <div class="rays"></div>
+<div class="bg" aria-hidden="true">
+  <div class="light"></div>
+  <canvas id="snow"></canvas>
   <div class="shadows" id="shadows"></div>
   <div class="glow" id="glow"></div>
+  <div class="torch" id="torch"></div>
 </div>
+<div class="grain" id="grain" aria-hidden="true"></div>
 
 <header class="top">
-  <div class="wrap">
-    <a class="mark" href="#top">$SINK</a>
-    <span class="zone-badge" id="zone-badge">Surface</span>
-    <nav>
-      <a href="#depth">Depth</a>
-      <a href="#feed">Transmissions</a>
-      <a href="#sonar">Sonar</a>
-      <a class="buy" id="buy-top" href="#">Buy</a>
-    </nav>
+  <a class="mark" href="#top">$SINK</a>
+  <nav aria-label="Sections">
+    <a href="#depth">Depth</a>
+    <a href="#feed">Transmissions</a>
+    <a href="#sinks">Sink log</a>
+    <a href="#sonar">Sonar</a>
+  </nav>
+  <div class="top-end">
+    <span class="chip" id="zone-badge">Surface</span>
+    <a class="btn small" id="buy-top" href="#"><span>Buy</span><i class="arr" aria-hidden="true">↗</i></a>
   </div>
 </header>
 
 <main id="top">
   <section class="hero">
-    <div class="wrap hero-grid">
-      <div>
-        <h1 class="sticker"><span>Sink it.</span><span class="gold">Earn forever.</span></h1>
-        <p class="lede">Hold $SINK. Every trade sinks some to the seafloor and pays holders ETH every hour, straight to your wallet. Nothing to claim, nothing to connect.</p>
-        <div class="actions">
-          <a class="btn" id="buy-hero" href="#">Buy on Hookit</a>
-          <button class="btn ghost" id="copy-ca" type="button">Copy contract</button>
-        </div>
-        <p class="copy-note" id="copy-note" aria-live="polite"></p>
-      </div>
-      <div class="mascot" aria-hidden="true">
-        <svg id="octo" viewBox="30 60 740 740"></svg>
-        <p class="whisper" id="whisper"></p>
-      </div>
+    <div class="creature" aria-hidden="true">
+      <svg id="octo" viewBox="30 60 740 740"></svg>
+      <p class="whisper" id="whisper"></p>
     </div>
-    <p class="wrap preview" id="preview-note" hidden>Preview: the coin isn't live yet, so every number on this page is sample data.</p>
+    <h1 class="visually-hidden">$SINK, the Octi-Agent of Ink</h1>
+    <canvas class="word" id="word" aria-hidden="true" title="Click to sink it"></canvas>
+    <p class="lede">Every trade sinks some $SINK forever. Holders get ETH every hour, straight to their wallet. Nothing to claim, nothing to connect.</p>
+
+    <div class="controls">
+      <button class="sound" id="sound" type="button" aria-pressed="false">
+        <span class="sound-icon" aria-hidden="true"></span>
+        <canvas id="wave" aria-hidden="true"></canvas>
+        <span class="sound-meta"><span class="lbl">Sound off</span><span class="sub">Deep-sea ambience</span></span>
+      </button>
+      <a class="btn big" id="buy-hero" href="#"><span>Buy on Hookit</span><i class="arr" aria-hidden="true">→</i></a>
+    </div>
+    <div class="pills">
+      <button class="pill" id="copy-ca" type="button"><span class="k">Contract</span> <code id="ca-hero">not live yet</code></button>
+      <span class="pill" id="depth-pill"><span class="k">Depth</span> <b id="pill-depth">—</b></span>
+    </div>
+    <p class="copy-note" id="copy-note" aria-live="polite"></p>
+    <p class="preview" id="preview-note" hidden>Preview: the coin isn't live yet, so every number here is sample data.</p>
   </section>
 
   <section class="depth" id="depth">
@@ -67,23 +70,27 @@
         <div class="fill" id="gauge-fill"><span class="marker"></span></div>
       </div>
       <div>
-        <h2 class="sticker">How deep we are</h2>
-        <p class="big"><b id="d-pct">—</b> of all $SINK has sunk</p>
+        <p class="label">How deep we are</p>
+        <p class="big"><b id="d-pct">—</b></p>
+        <p class="sub-big">of all $SINK has sunk to the seafloor</p>
         <p class="zone-line">We're in the <b id="d-zone">Surface</b>. <span id="d-next"></span></p>
         <dl class="stats">
           <div><dt>On the seafloor</dt><dd id="d-burned">—</dd></div>
           <div><dt>Still circulating</dt><dd id="d-supply">—</dd></div>
           <div><dt>Holders</dt><dd id="d-holders">—</dd></div>
         </dl>
-        <p class="note">Depth only goes one way. Auto-burn sinks some $SINK on every trade, and the Octi-Agents dive for more when the chart dips or volume spikes.</p>
+        <p class="note">Depth only goes one way. Auto-burn sinks some $SINK on every trade, and the Octi-Agents dive for more when volume spikes or the chart pulls back. The deeper it goes, the darker this page gets.</p>
       </div>
     </div>
   </section>
 
   <section class="feed" id="feed">
-    <div class="wrap">
-      <h2 class="sticker">Transmissions from below</h2>
-      <p>The octopus reports in as the coins go down. The deeper we get, the stranger it gets.</p>
+    <div class="wrap two">
+      <div>
+        <p class="label">Transmissions</p>
+        <h2>Signals from below</h2>
+        <p class="note">The octopus reports in as the coins go down. The deeper we get, the stranger it gets.</p>
+      </div>
       <ol class="log" id="feed-list"></ol>
     </div>
   </section>
@@ -91,8 +98,8 @@
   <section class="sinks" id="sinks">
     <div class="wrap sinks-grid">
       <div>
-        <h2 class="sticker">Sink log</h2>
-        <p>Every burn, as it happens. The bigger the sink, the bigger the splash.</p>
+        <p class="label">Sink log</p>
+        <h2>Every burn, as it lands</h2>
         <ol class="rows" id="sink-list"></ol>
         <p class="empty" id="sink-empty" hidden>Nothing has sunk in the last few hours. The next trade will change that.</p>
       </div>
@@ -101,55 +108,58 @@
   </section>
 
   <section class="sonar" id="sonar">
-    <div class="wrap">
-      <h2 class="sticker">Sonar Boost</h2>
-      <p>Post about $SINK on X and your wallet earns a <b>1.25x bonus</b> on its airdrops for 6 hours. The bonus is paid on top, so nobody else's share gets smaller.</p>
-      <ul class="rules">
-        <li>Tag <a id="x-handle" href="#">@SinkOnInk</a>, add <b>#SonarBoost</b>, and include your wallet address.</li>
-        <li>One boost per wallet per day. Your X account needs to be at least 30 days old.</li>
-        <li>Write your own post. Copy-paste and spam don't count.</li>
-        <li>Never post anything private. Your wallet address is all we need.</li>
-      </ul>
-      <h3>Active boosts</h3>
-      <ol class="rows boosts" id="boost-list"></ol>
-      <p class="empty" id="boost-empty" hidden>No active boosts right now. Yours could be the first.</p>
+    <div class="wrap two">
+      <div>
+        <p class="label">Sonar Boost</p>
+        <h2>Call out from the surface</h2>
+        <p class="note">Post about $SINK on X and your wallet earns a <b>1.25x bonus</b> on its airdrops for 6 hours. It's paid on top, so nobody else's share gets smaller.</p>
+        <ul class="rules">
+          <li>Tag <a id="x-handle" href="#">@SinkOnInk</a>, add <b>#SonarBoost</b>, and include your wallet address.</li>
+          <li>One boost per wallet per day. Your X account needs to be at least 30 days old.</li>
+          <li>Write your own post. Copy-paste and spam don't count.</li>
+          <li>Never post anything private. Your wallet address is all we need.</li>
+        </ul>
+      </div>
+      <div>
+        <p class="label">Active boosts</p>
+        <ol class="rows boosts" id="boost-list"></ol>
+        <p class="empty" id="boost-empty" hidden>No active boosts right now. Yours could be the first.</p>
+      </div>
     </div>
   </section>
 
   <section class="how" id="how">
     <div class="wrap">
-      <h2 class="sticker">How it works</h2>
+      <p class="label">How it works</p>
+      <h2>Hold. That's the whole job.</h2>
       <ol class="steps">
-        <li><strong>Buy and hold</strong><span>Buy $SINK on Hookit and keep it in your own wallet. That's the whole job.</span></li>
+        <li><strong>Buy and hold</strong><span>Buy $SINK on Hookit and keep it in your own wallet.</span></li>
         <li><strong>Every trade sinks</strong><span>Each trade burns some $SINK and sends a share of its fees to holders.</span></li>
-        <li><strong>ETH every hour</strong><span>Rewards stream in by the second and land in your wallet as ETH, with no claim button. The longer you hold, the more you earn.</span></li>
+        <li><strong>ETH every hour</strong><span>Rewards build up by the second and land in your wallet as ETH. There's no claim button. The longer you hold, the more you earn.</span></li>
       </ol>
-
-      <h3>Where each trade's 2.9% goes</h3>
+      <p class="label fees-label">Where each trade's 2.9% goes</p>
       <div class="bars" id="fee-bars"></div>
-      <p class="note">Small balances are paid once they've earned at least 0.0001 ETH, so they may arrive every few hours rather than hourly. Rewards depend on trading volume and can go to zero.</p>
+      <p class="note">Small balances are paid once they've earned at least 0.0001 ETH, so they may arrive every few hours instead of hourly. Rewards depend on trading volume and can go to zero.</p>
     </div>
   </section>
 </main>
 
 <footer>
   <svg class="ruins" viewBox="0 0 1440 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <path d="M0 140 V96 C240 78 480 104 720 88 C960 74 1200 100 1440 84 V140 Z" fill="#0B0F24"/>
-    <g fill="var(--ruin)" stroke="#0B0F24" stroke-width="5" stroke-linejoin="round">
+    <path d="M0 140 V96 C240 78 480 104 720 88 C960 74 1200 100 1440 84" class="floorline"/>
+    <g class="ruin">
       <path d="M180 96 V46 a30 30 0 0 1 60 0 V96 h-13 V48 a17 17 0 0 0 -34 0 V96 Z"/>
       <path d="M250 96 V58 a22 22 0 0 1 44 0 V96 h-11 V60 a11 11 0 0 0 -22 0 V96 Z"/>
       <path d="M980 52 L1080 30 L1180 52 Z"/><rect x="988" y="52" width="184" height="9"/>
       <rect x="998" y="61" width="14" height="30"/><rect x="1032" y="61" width="14" height="30"/><rect x="1066" y="61" width="14" height="30"/>
       <rect x="1110" y="72" width="14" height="19"/><rect x="1144" y="61" width="14" height="30"/>
     </g>
-    <g fill="#F7CF55" stroke="#0B0F24" stroke-width="3"><ellipse cx="1090" cy="100" rx="10" ry="5"/><ellipse cx="1106" cy="104" rx="9" ry="4.5"/></g>
+    <g class="gold"><ellipse cx="1090" cy="100" rx="10" ry="5"/><ellipse cx="1106" cy="104" rx="9" ry="4.5"/></g>
   </svg>
   <div class="floor">
-    <div class="wrap floor-grid">
-      <p>Contract: <code id="ca">not live yet</code></p>
-      <p>$SINK is a memecoin on Ink. Not financial advice. Rewards come only from trading fees and aren't guaranteed.</p>
-      <p><a id="x-foot" href="#">X</a> <a id="gh-foot" href="#">GitHub</a></p>
-    </div>
+    <p>Contract <code id="ca">not live yet</code></p>
+    <p>$SINK is a memecoin on Ink. Not financial advice. Rewards come only from trading fees and aren't guaranteed. We will never ask you to connect a wallet or claim anything.</p>
+    <p><a id="x-foot" href="#">X</a> <a id="gh-foot" href="#">GitHub</a></p>
   </div>
 </footer>
 
@@ -157,6 +167,7 @@
 <script src="feed.js"></script>
 <script src="assets/octopus.js"></script>
 <script src="assets/octi.js"></script>
+<script src="assets/fx.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

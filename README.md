@@ -52,6 +52,8 @@ To use your own domain later: Cloudflare dashboard → Workers & Pages → sink-
 | `feed.js` | the octopus's lines (edit freely) |
 | `data/boosts.json` | active Sonar Boosts |
 | `assets/octopus.js` | the mascot drawing |
+| `assets/octi.js` | the animated Octi-Agent (neon on the site, cartoon in clips) |
+| `assets/fx.js` | atmosphere: film grain, marine snow, particle wordmark, cursor light, optional sound |
 | `worker/index.js` | the Cloudflare Worker that serves the site |
 
 ## v2 ideas

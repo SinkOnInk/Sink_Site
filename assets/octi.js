@@ -3,8 +3,16 @@
 // and cryptic whispers. Needs octopus.js (OL, coin) loaded first.
 window.Octi = (() => {
   const NS = "http://www.w3.org/2000/svg";
-  const P = "#7A45C2", PD = "#55308F", PL = "#9C6BE0", CUP = "#C9A8F0";
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Visitors who ask for less motion still get a living creature, just calmer:
+  // breathing, blinking, eyes that follow, small sways. No darting or drifting.
+  const MS = reduced ? 0.35 : 1;
+  const THEMES = {
+    cartoon: { P: "#7A45C2", PD: "#55308F", PL: "#9C6BE0", CUP: "#C9A8F0", line: () => OL, white: "#fff", blush: 0.8, shineOp: 1, rim: 16 },
+    // neon: a dark body outlined in iridescent light, eyes glowing in the black
+    neon:    { P: "#170D2C", PD: "#0F0822", PL: "#3B2470", CUP: "#2A1C4A", line: () => "url(#octi-rim)", white: "#F6F1FF", blush: 0.18, shineOp: 0.5, rim: 9 },
+  };
+  let TH = THEMES.cartoon, P = TH.P, PD = TH.PD, PL = TH.PL, CUP = TH.CUP, LINE = OL;
 
   // ------------------------------------------------------------- colour helpers
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -41,7 +49,7 @@ window.Octi = (() => {
   function disp(t, x, y, time) {
     const r = Math.hypot(x - t.bx, y - t.by) / t.L;
     const a = time * t.sp + t.ph - r * 2.4;
-    return [x + t.amp * r * Math.sin(a), y + t.amp * 0.45 * r * Math.cos(a * 0.9)];
+    return [x + t.amp * MS * r * Math.sin(a), y + t.amp * MS * 0.45 * r * Math.cos(a * 0.9)];
   }
   function pathAt(t, time) {
     let s = t.parts[0];
@@ -53,12 +61,18 @@ window.Octi = (() => {
   }
 
   // ------------------------------------------------------------- build the creature
-  function build(svg) {
+  function build(svg, theme) {
+    TH = THEMES[theme] || THEMES.cartoon; P = TH.P; PD = TH.PD; PL = TH.PL; CUP = TH.CUP; LINE = TH.line();
     svg.innerHTML = "";
     svg.style.overflow = "visible";
     const defs = el("defs", {}, svg);
     defs.innerHTML = `<filter id="octi-glow" x="-100%" y="-100%" width="300%" height="300%">
         <feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <linearGradient id="octi-rim" gradientUnits="userSpaceOnUse" x1="140" y1="110" x2="660" y2="760">
+        <stop offset="0" stop-color="#C08CFF"/><stop offset=".35" stop-color="#FF7AD9"/><stop offset=".62" stop-color="#5CF2E0"/><stop offset="1" stop-color="#F7CF55"/></linearGradient>
+      <filter id="octi-eyeglow" x="-80%" y="-80%" width="260%" height="260%">
+        <feGaussianBlur stdDeviation="14" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <radialGradient id="octi-eyehalo"><stop offset="0" stop-color="#F6F1FF" stop-opacity=".45"/><stop offset=".5" stop-color="#C08CFF" stop-opacity=".12"/><stop offset="1" stop-color="#C08CFF" stop-opacity="0"/></radialGradient>
       <radialGradient id="octi-halo"><stop offset="0" stop-color="currentColor" stop-opacity=".35"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>`;
 
     const halo = el("circle", { cx: 400, cy: 430, r: 360, fill: "url(#octi-halo)", class: "octi-halo" }, svg);
@@ -68,47 +82,52 @@ window.Octi = (() => {
     const T = [];
     let coinG;
     for (const spec of TENTACLES) {
-      if (spec === "coin") { coinG = el("g", {}, body); coinG.innerHTML = coin(400, 606, 118, "S", -6); continue; }
+      if (spec === "coin") { coinG = el("g", {}, body); coinG.innerHTML = coin(400, 606, 118, "S", -6).split(OL).join(LINE); continue; }
       const t = prepTentacle(spec);
-      t.outline = el("path", { fill: "none", stroke: OL, "stroke-width": t.w + 16, "stroke-linecap": "round", "stroke-linejoin": "round" }, body);
+      t.c = spec.c === THEMES.cartoon.P ? P : PD;
+      t.outline = el("path", { fill: "none", stroke: LINE, "stroke-width": t.w + TH.rim, "stroke-linecap": "round", "stroke-linejoin": "round" }, body);
       t.fillEl = el("path", { fill: "none", stroke: t.c, "stroke-width": t.w, "stroke-linecap": "round", "stroke-linejoin": "round" }, body);
-      t.cupEls = t.cups.map(([x, y, r]) => el("circle", { cx: x, cy: y, r, fill: CUP, stroke: OL, "stroke-width": 4 }, body));
+      t.cupEls = t.cups.map(([x, y, r]) => el("circle", { cx: x, cy: y, r, fill: CUP, stroke: LINE, "stroke-width": 4 }, body));
       T.push(t);
     }
     // mantle and face breathe together
     const head = el("g", {}, body);
-    const mantle = el("path", { d: "M400 108 C548 108 622 226 612 344 C604 432 528 484 400 484 C272 484 196 432 188 344 C178 226 252 108 400 108 Z", fill: P, stroke: OL, "stroke-width": 16 }, head);
+    const mantle = el("path", { d: "M400 108 C548 108 622 226 612 344 C604 432 528 484 400 484 C272 484 196 432 188 344 C178 226 252 108 400 108 Z", fill: P, stroke: LINE, "stroke-width": TH.rim }, head);
     const shade = el("path", { d: "M560 200 C600 260 606 330 590 380 C570 430 520 460 470 470 C540 430 575 330 560 200 Z", fill: PD, opacity: 0.7 }, head);
     const shine = el("g", {}, head);
+    shine.setAttribute("opacity", TH.shineOp);
     shine.innerHTML = `<ellipse cx="318" cy="200" rx="58" ry="30" fill="${PL}" transform="rotate(-28 318 200)"/><ellipse cx="290" cy="234" rx="14" ry="9" fill="#E8D6FF" transform="rotate(-28 290 234)"/>`;
     const spots = [[452, 170, 14], [492, 204, 9], [246, 300, 10]].map(([x, y, r]) => el("circle", { cx: x, cy: y, r, fill: PD }, head));
     const mouth = el("g", {}, head);
-    mouth.innerHTML = `<path d="M358 432 Q404 460 452 424" fill="none" stroke="${OL}" stroke-width="12" stroke-linecap="round"/><path d="M446 418 L458 432" stroke="${OL}" stroke-width="10" stroke-linecap="round"/>
-      <ellipse cx="266" cy="420" rx="26" ry="14" fill="#F28AB4" opacity=".8"/><ellipse cx="534" cy="420" rx="26" ry="14" fill="#F28AB4" opacity=".8"/>`;
+    mouth.innerHTML = `<path d="M358 432 Q404 460 452 424" fill="none" stroke="${LINE}" stroke-width="12" stroke-linecap="round"/><path d="M446 418 L458 432" stroke="${LINE}" stroke-width="10" stroke-linecap="round"/>
+      <ellipse cx="266" cy="420" rx="26" ry="14" fill="#F28AB4" opacity="${TH.blush}"/><ellipse cx="534" cy="420" rx="26" ry="14" fill="#F28AB4" opacity="${TH.blush}"/>`;
 
     // eyes sit outside "body" so they can glow alone in the dark
     const eyesG = el("g", {}, root);
     const eyes = [330, 470].map((ex) => {
       const g = el("g", {}, eyesG);
-      const white = el("ellipse", { cx: ex, cy: 352, rx: 54, ry: 58, fill: "#fff", stroke: OL, "stroke-width": 12 }, g);
+      if (theme === "neon") el("ellipse", { cx: ex, cy: 352, rx: 120, ry: 112, fill: "url(#octi-eyehalo)" }, g);
+      const white = el("ellipse", { cx: ex, cy: 352, rx: 54, ry: 58, fill: TH.white, stroke: theme === "neon" ? "none" : OL, "stroke-width": 12 }, g);
+      if (theme === "neon") white.setAttribute("filter", "url(#octi-eyeglow)");
       const pupil = el("g", {}, g);
-      el("circle", { cx: ex, cy: 360, r: 30, fill: OL }, pupil);
+      el("circle", { cx: ex, cy: 360, r: theme === "neon" ? 24 : 30, fill: theme === "neon" ? "#07040F" : OL }, pupil);
       const glint = el("circle", { cx: ex - 10, cy: 348, r: 10, fill: "#fff" }, pupil);
       el("circle", { cx: ex + 10, cy: 372, r: 4, fill: "#fff" }, pupil);
       return { ex, g, white, pupil, glint, x: 8, y: 2 };
     });
     const lids = el("g", {}, eyesG);
-    lids.innerHTML = `<path d="M272 318 Q330 286 388 312 L388 296 Q330 268 272 300 Z" fill="${P}" stroke="${OL}" stroke-width="10" stroke-linejoin="round"/>
-      <path d="M412 312 Q470 286 528 318 L528 300 Q470 268 412 296 Z" fill="${P}" stroke="${OL}" stroke-width="10" stroke-linejoin="round"/>
-      <path d="M268 296 L384 318" stroke="${OL}" stroke-width="14" stroke-linecap="round"/><path d="M416 318 L532 290" stroke="${OL}" stroke-width="14" stroke-linecap="round"/>`;
+    lids.innerHTML = `<path d="M272 318 Q330 286 388 312 L388 296 Q330 268 272 300 Z" fill="${P}" stroke="${LINE}" stroke-width="10" stroke-linejoin="round"/>
+      <path d="M412 312 Q470 286 528 318 L528 300 Q470 268 412 296 Z" fill="${P}" stroke="${LINE}" stroke-width="10" stroke-linejoin="round"/>
+      <path d="M268 296 L384 318" stroke="${LINE}" stroke-width="14" stroke-linecap="round"/><path d="M416 318 L532 290" stroke="${LINE}" stroke-width="14" stroke-linecap="round"/>`;
     const lidFills = [...lids.querySelectorAll("path[fill]")].filter((p) => p.getAttribute("fill") !== "none");
 
-    return { svg, halo, ink, root, body, T, coinG, head, mantle, shade, spots, eyesG, eyes, lids, lidFills };
+    const rim = svg.querySelector("#octi-rim");
+    return { svg, halo, ink, root, body, T, coinG, head, mantle, shade, spots, eyesG, eyes, lids, lidFills, rim, neon: theme === "neon" };
   }
 
   // ------------------------------------------------------------- run it
   function mount(svg, opts = {}) {
-    const o = build(svg);
+    const o = build(svg, opts.theme);
     const zone = opts.zone || (() => 0);
     const lines = opts.lines || (() => []);
     const whisperEl = opts.whisper;
@@ -130,7 +149,7 @@ window.Octi = (() => {
     addEventListener("pointermove", (e) => { st.look = toLocal(e.clientX, e.clientY); st.lookAt = performance.now(); }, { passive: true });
     addEventListener("scroll", () => { if (performance.now() - st.lookAt > 1500) st.wanderAt = 0; }, { passive: true });
 
-    const poke = () => { if (!st.act && !reduced) { vanish(true); } };
+    const poke = () => { if (!st.act) { vanish(true); } };
     svg.addEventListener("click", poke);
 
     new IntersectionObserver(([en]) => { st.visible = en.isIntersecting; }).observe(svg);
@@ -203,7 +222,7 @@ window.Octi = (() => {
     function frame(now) {
       const dt = Math.min(0.05, (now - st.last) / 1000); st.last = now;
       if (st.visible && !document.hidden) { st.t += dt; draw(now, dt); }
-      if (!reduced) requestAnimationFrame(frame);
+      requestAnimationFrame(frame);
     }
 
     function draw(now, dt) {
@@ -237,6 +256,10 @@ window.Octi = (() => {
           if (g > 0.3) c.setAttribute("filter", "url(#octi-glow)"); else c.removeAttribute("filter");
         });
       }
+      if (o.neon) {
+        o.rim.setAttribute("gradientTransform", `rotate(${(Math.sin(t * 0.25) * 40).toFixed(1)} 400 430)`);
+        o.eyes.forEach((e) => e.white.setAttribute("opacity", (0.88 + 0.12 * Math.sin(t * 1.7)).toFixed(3)));
+      }
       o.coinG.setAttribute("transform", `rotate(${(Math.sin(t * 0.9) * 3).toFixed(2)} 400 606)`);
 
       // breathing: squash and stretch from the base of the mantle
@@ -268,7 +291,7 @@ window.Octi = (() => {
       o.lids.setAttribute("transform", `translate(0 ${(58 * (1 - s) * 0.92).toFixed(1)})`);
 
       // drift, and the vanishing act
-      let dx = Math.sin(t * 0.5) * 10, dy = Math.sin(t * 0.8) * 14, rot = Math.sin(t * 0.6) * 2.2, sc = 1;
+      let dx = Math.sin(t * 0.5) * 10 * MS, dy = Math.sin(t * 0.8) * 14 * MS, rot = Math.sin(t * 0.6) * 2.2 * MS, sc = 1;
       let bodyOp = 1, eyeOp = 1;
       if (st.act) {
         const k = (now - st.act.start) / 1000;
@@ -283,7 +306,7 @@ window.Octi = (() => {
           if (k > 0.75 && k < 0.9) st.blinkUntil = now + 120;
           if (k > 2.1) st.act = null;
         }
-      } else if (now > st.nextInk && st.visible) {
+      } else if (!reduced && now > st.nextInk && st.visible) {
         vanish(false); st.nextInk = now + 60000 + Math.random() * 60000;
       }
       o.root.setAttribute("transform", `translate(${dx.toFixed(1)} ${dy.toFixed(1)}) translate(400 430) rotate(${rot.toFixed(2)}) scale(${sc.toFixed(3)}) translate(-400 -430)`);
@@ -291,8 +314,7 @@ window.Octi = (() => {
       o.eyesG.setAttribute("opacity", eyeOp.toFixed(3));
     }
 
-    if (reduced) { draw(performance.now(), 1); return; }
-    appear();                        // its first entrance: eyes in the dark first
+    if (!reduced) appear();          // its first entrance: eyes in the dark first
     requestAnimationFrame(frame);
   }
 

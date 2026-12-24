@@ -145,6 +145,7 @@
     const zi = zoneFor(pct);
     applyZone(zi);
     $("d-pct").textContent = pct.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%";
+    $("pill-depth").textContent = $("d-pct").textContent + " · " + C.zones[zi].name;
     $("d-zone").textContent = C.zones[zi].name;
     const next = C.zones[zi + 1];
     $("d-next").textContent = next ? `Next: the ${next.name} at ${next.from}%.` : "This is the bottom.";
@@ -172,7 +173,7 @@
   const seen = new Set();
   function dropCoins(burns, initial) {
     const col = $("column");
-    if (!col || reduced) return;
+    if (!col) return;
     const fresh = burns.filter((b) => !seen.has(b.tx + b.amount));
     fresh.forEach((b) => seen.add(b.tx + b.amount));
     const toDrop = (initial ? burns.slice(0, 6) : fresh.slice(0, 6)).reverse();
@@ -183,6 +184,7 @@
       setTimeout(() => {
         c.remove();
         const s = el("span", "splash"); s.style.setProperty("--s", b.amount >= C.bigSink ? 18 : 8); col.appendChild(s);
+        if (!initial && window.FX) FX.sound.plink(b.amount >= C.bigSink ? 1 : 0.4);
         setTimeout(() => s.remove(), 1200);
       }, 4300);
     }, i * 900));
@@ -255,10 +257,10 @@
     const zl = $("zone-list");
     C.zones.forEach((z) => zl.appendChild(el("li", null, z.name)));
     const fees = [
-      ["Holders, as hourly ETH", 0.75, "#3ED6C6"],
-      ["Creator wallet: Octi-Agents, boosts, site, team", 1.25, "#C59BFF"],
+      ["Holders, as hourly ETH", 0.75, "#5CF2E0"],
+      ["Creator wallet: Octi-Agents, boosts, site, team", 1.25, "#C08CFF"],
       ["Auto-burn", 0.5, "#F7CF55"],
-      ["Hookit and HKT holders", 0.4, "#FFFFFF"],
+      ["Hookit and HKT holders", 0.4, "#ECEAF7"],
     ];
     const bars = $("fee-bars");
     for (const [label, v, c] of fees) {
@@ -272,6 +274,7 @@
     const gh = $("gh-foot"); gh.href = C.links.github; gh.target = "_blank"; gh.rel = "noopener";
     $("x-handle").textContent = "@" + C.links.x.split("/").pop();
     $("ca").textContent = PREVIEW ? "not live yet" : C.token;
+    $("ca-hero").textContent = PREVIEW ? "not live yet" : short(C.token);
     $("preview-note").hidden = !PREVIEW;
     $("copy-ca").addEventListener("click", async () => {
       if (PREVIEW) { $("copy-note").textContent = "The contract address goes up at launch."; return; }
@@ -295,9 +298,16 @@
 
   renderStatic();
   Octi.mount($("octo"), {
+    theme: "neon",
     zone: () => Math.max(0, currentZone),
     lines: () => FEED.ambient[C.zones[Math.max(0, currentZone)].name] || [],
     whisper: $("whisper"),
+  });
+  FX.start({
+    grainEl: $("grain"), snowCanvas: $("snow"), torchEl: $("torch"),
+    markCanvas: $("word"), markText: "SINK",
+    waveCanvas: $("wave"), soundBtn: $("sound"),
+    zone: () => Math.max(0, currentZone),
   });
   refresh();
   loadBoosts();
