@@ -2,7 +2,11 @@
 // No wallet connection anywhere: everything here is public chain data.
 (() => {
   const C = window.SINK_CONFIG, FEED = window.SINK_FEED;
-  const $ = (id) => document.getElementById(id);
+  // Each page has only some sections. Lookups for sections that aren't on this
+  // page return a detached stand-in, so the same code runs on every page.
+  const spare = {};
+  const $ = (id) => document.getElementById(id) || (spare[id] ||= document.createElement(id === "octo" ? "div" : "span"));
+  const has = (id) => !!document.getElementById(id);
   const isAddr = (a) => /^0x[0-9a-fA-F]{40}$/.test(a || "");
   const PREVIEW = !isAddr(C.token);
   const params = new URLSearchParams(location.search);
@@ -297,16 +301,17 @@
   }
 
   renderStatic();
-  Octi.mount($("octo"), {
+  if (has("octo")) Octi.mount($("octo"), {
     theme: "neon",
     zone: () => Math.max(0, currentZone),
     lines: () => FEED.ambient[C.zones[Math.max(0, currentZone)].name] || [],
     whisper: $("whisper"),
   });
+  const opt = (id) => document.getElementById(id);
   FX.start({
-    grainEl: $("grain"), snowCanvas: $("snow"), torchEl: $("torch"),
-    markCanvas: $("word"), markText: "SINK",
-    waveCanvas: $("wave"), soundBtn: $("sound"),
+    grainEl: opt("grain"), snowCanvas: opt("snow"), torchEl: opt("torch"),
+    markCanvas: opt("word"), markText: "SINK",
+    waveCanvas: opt("wave"), soundBtn: opt("sound"),
     zone: () => Math.max(0, currentZone),
   });
   refresh();

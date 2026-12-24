@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works · $SINK</title>
+<meta name="description" content="How $SINK works: buy and hold on Ink, every trade sinks some forever, and holders get ETH every hour with nothing to claim.">
+<meta name="theme-color" content="#030308">
+<meta property="og:title" content="$SINK · The Descent">
+<meta property="og:description" content="Every trade sinks. Every hour pays. Hold $SINK on Ink and ETH lands in your wallet hourly.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23030308'/%3E%3Ccircle cx='11' cy='15' r='4.5' fill='%23F6F1FF'/%3E%3Ccircle cx='21' cy='15' r='4.5' fill='%23F6F1FF'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/marcellus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="zone-surface">
+
+<div class="bg" aria-hidden="true">
+  <div class="light"></div>
+  <canvas id="snow"></canvas>
+  <div class="shadows" id="shadows"></div>
+  <div class="glow" id="glow"></div>
+  <div class="torch" id="torch"></div>
+</div>
+<div class="grain" id="grain" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="mark" href="index.html">$SINK</a>
+  <nav aria-label="Pages">
+    <a href="index.html">Home</a>
+    <a href="seafloor.html"><span class="long">The </span>Seafloor</a>
+    <a href="how.html" aria-current="page">How<span class="long"> it works</span></a>
+  </nav>
+  <div class="top-end">
+    <span class="chip" id="zone-badge">Surface</span>
+    <a class="btn small" id="buy-top" href="#"><span>Buy</span><i class="arr" aria-hidden="true">↗</i></a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="page-head">
+    <div class="wrap">
+      <p class="label">How it works</p>
+      <h1>Hold. That's the whole job.</h1>
+      <p class="note">$SINK runs itself. Buy it, keep it in your own wallet, and the coin does the rest on every trade.</p>
+      <ol class="steps">
+        <li><strong>Buy and hold</strong><span>Buy $SINK on Hookit and keep it in your own wallet.</span></li>
+        <li><strong>Every trade sinks</strong><span>Each trade burns some $SINK and sends a share of its fees to holders.</span></li>
+        <li><strong>ETH every hour</strong><span>Rewards build up by the second and land in your wallet as ETH. There's no claim button. The longer you hold, the more you earn.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="fees" id="fees">
+    <div class="wrap">
+      <p class="label fees-label">Where each trade's 2.9% goes</p>
+      <div class="bars" id="fee-bars"></div>
+      <p class="note">Small balances are paid once they've earned at least 0.0001 ETH, so they may arrive every few hours instead of hourly. Rewards depend on trading volume and can go to zero.</p>
+    </div>
+  </section>
+
+  <section class="safety" id="safety">
+    <div class="wrap two">
+      <div>
+        <p class="label">Staying safe</p>
+        <h2>We'll never ask you for anything</h2>
+        <p class="note">Your ETH arrives on its own. Anyone who asks you to do something to get it isn't us.</p>
+      </div>
+      <ul class="rules">
+        <li>There is <b>no claim page</b> and <b>no wallet connection</b>, ever. Payouts arrive automatically.</li>
+        <li>The only real contract address is the one posted on <a id="x-handle" href="#">@SinkOnInk</a> and shown on this site.</li>
+        <li>Team members will never DM you first, and never ask for your seed phrase or private key.</li>
+        <li>The creator and Octi-Agent wallets will be published at launch, so anyone can follow where the fees go.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="wrap cta-row">
+      <a class="btn big" href="seafloor.html"><span>Descend to the Seafloor</span><i class="arr" aria-hidden="true">→</i></a>
+      <a class="btn ghost" id="buy-hero" href="#"><span>Buy on Hookit</span><i class="arr" aria-hidden="true">↗</i></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <svg class="ruins" viewBox="0 0 1440 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0 140 V96 C240 78 480 104 720 88 C960 74 1200 100 1440 84" class="floorline"/>
+    <g class="ruin">
+      <path d="M180 96 V46 a30 30 0 0 1 60 0 V96 h-13 V48 a17 17 0 0 0 -34 0 V96 Z"/>
+      <path d="M250 96 V58 a22 22 0 0 1 44 0 V96 h-11 V60 a11 11 0 0 0 -22 0 V96 Z"/>
+      <path d="M980 52 L1080 30 L1180 52 Z"/><rect x="988" y="52" width="184" height="9"/>
+      <rect x="998" y="61" width="14" height="30"/><rect x="1032" y="61" width="14" height="30"/><rect x="1066" y="61" width="14" height="30"/>
+      <rect x="1110" y="72" width="14" height="19"/><rect x="1144" y="61" width="14" height="30"/>
+    </g>
+    <g class="gold"><ellipse cx="1090" cy="100" rx="10" ry="5"/><ellipse cx="1106" cy="104" rx="9" ry="4.5"/></g>
+  </svg>
+  <div class="floor">
+    <p>Contract <code id="ca">not live yet</code></p>
+    <p>$SINK is a memecoin on Ink. Not financial advice. Rewards come only from trading fees and aren't guaranteed. We will never ask you to connect a wallet or claim anything.</p>
+    <p><a id="x-foot" href="#">X</a> <a id="gh-foot" href="#">GitHub</a></p>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script src="feed.js"></script>
+<script src="assets/octopus.js"></script>
+<script src="assets/octi.js"></script>
+<script src="assets/fx.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

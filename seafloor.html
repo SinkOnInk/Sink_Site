@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Seafloor · $SINK</title>
+<meta name="description" content="Live $SINK depth, burns, transmissions and Sonar Boosts, read straight from Ink.">
+<meta name="theme-color" content="#030308">
+<meta property="og:title" content="$SINK · The Descent">
+<meta property="og:description" content="Every trade sinks. Every hour pays. Hold $SINK on Ink and ETH lands in your wallet hourly.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23030308'/%3E%3Ccircle cx='11' cy='15' r='4.5' fill='%23F6F1FF'/%3E%3Ccircle cx='21' cy='15' r='4.5' fill='%23F6F1FF'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/marcellus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="zone-surface">
+
+<div class="bg" aria-hidden="true">
+  <div class="light"></div>
+  <canvas id="snow"></canvas>
+  <div class="shadows" id="shadows"></div>
+  <div class="glow" id="glow"></div>
+  <div class="torch" id="torch"></div>
+</div>
+<div class="grain" id="grain" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="mark" href="index.html">$SINK</a>
+  <nav aria-label="Pages">
+    <a href="index.html">Home</a>
+    <a href="seafloor.html" aria-current="page"><span class="long">The </span>Seafloor</a>
+    <a href="how.html">How<span class="long"> it works</span></a>
+  </nav>
+  <div class="top-end">
+    <span class="chip" id="zone-badge">Surface</span>
+    <a class="btn small" id="buy-top" href="#"><span>Buy</span><i class="arr" aria-hidden="true">↗</i></a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="page-head">
+    <div class="wrap head-grid">
+      <div>
+        <p class="label">The Seafloor</p>
+        <h1>Live from the bottom of Ink</h1>
+        <p class="note">Every number here is read straight from the Ink chain and refreshes every minute. Nothing to connect: just watch it sink.</p>
+        <div class="controls left">
+          <button class="sound" id="sound" type="button" aria-pressed="false">
+        <span class="sound-icon" aria-hidden="true"></span>
+        <canvas id="wave" aria-hidden="true"></canvas>
+        <span class="sound-meta"><span class="lbl">Sound off</span><span class="sub">Deep-sea ambience</span></span>
+      </button>
+        </div>
+        <p class="preview" id="preview-note" hidden>Preview: the coin isn't live yet, so every number here is sample data.</p>
+      </div>
+      <div class="watcher" aria-hidden="true">
+        <svg id="octo" viewBox="30 60 740 740"></svg>
+        <p class="whisper" id="whisper"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="depth" id="depth">
+    <div class="wrap depth-grid">
+      <div class="gauge" aria-hidden="true">
+        <ol class="zones" id="zone-list"></ol>
+        <div class="fill" id="gauge-fill"><span class="marker"></span></div>
+      </div>
+      <div>
+        <p class="label">How deep we are</p>
+        <p class="big"><b id="d-pct">—</b></p>
+        <p class="sub-big">of all $SINK has sunk to the seafloor</p>
+        <p class="zone-line">We're in the <b id="d-zone">Surface</b>. <span id="d-next"></span></p>
+        <dl class="stats">
+          <div><dt>On the seafloor</dt><dd id="d-burned">—</dd></div>
+          <div><dt>Still circulating</dt><dd id="d-supply">—</dd></div>
+          <div><dt>Holders</dt><dd id="d-holders">—</dd></div>
+        </dl>
+        <p class="note">Depth only goes one way. Auto-burn sinks some $SINK on every trade, and the Octi-Agents dive for more when volume spikes or the chart pulls back. The deeper it goes, the darker this page gets.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="feed" id="feed">
+    <div class="wrap two">
+      <div>
+        <p class="label">Transmissions</p>
+        <h2>Signals from below</h2>
+        <p class="note">The octopus reports in as the coins go down. The deeper we get, the stranger it gets.</p>
+      </div>
+      <ol class="log" id="feed-list"></ol>
+    </div>
+  </section>
+
+  <section class="sinks" id="sinks">
+    <div class="wrap sinks-grid">
+      <div>
+        <p class="label">Sink log</p>
+        <h2>Every burn, as it lands</h2>
+        <ol class="rows" id="sink-list"></ol>
+        <p class="empty" id="sink-empty" hidden>Nothing has sunk in the last few hours. The next trade will change that.</p>
+      </div>
+      <div class="column" id="column" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="sonar" id="sonar">
+    <div class="wrap two">
+      <div>
+        <p class="label">Sonar Boost</p>
+        <h2>Call out from the surface</h2>
+        <p class="note">Post about $SINK on X and your wallet earns a <b>1.25x bonus</b> on its airdrops for 6 hours. It's paid on top, so nobody else's share gets smaller.</p>
+        <ul class="rules">
+          <li>Tag <a id="x-handle" href="#">@SinkOnInk</a>, add <b>#SonarBoost</b>, and include your wallet address.</li>
+          <li>One boost per wallet per day. Your X account needs to be at least 30 days old.</li>
+          <li>Write your own post. Copy-paste and spam don't count.</li>
+          <li>Never post anything private. Your wallet address is all we need.</li>
+        </ul>
+      </div>
+      <div>
+        <p class="label">Active boosts</p>
+        <ol class="rows boosts" id="boost-list"></ol>
+        <p class="empty" id="boost-empty" hidden>No active boosts right now. Yours could be the first.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <svg class="ruins" viewBox="0 0 1440 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0 140 V96 C240 78 480 104 720 88 C960 74 1200 100 1440 84" class="floorline"/>
+    <g class="ruin">
+      <path d="M180 96 V46 a30 30 0 0 1 60 0 V96 h-13 V48 a17 17 0 0 0 -34 0 V96 Z"/>
+      <path d="M250 96 V58 a22 22 0 0 1 44 0 V96 h-11 V60 a11 11 0 0 0 -22 0 V96 Z"/>
+      <path d="M980 52 L1080 30 L1180 52 Z"/><rect x="988" y="52" width="184" height="9"/>
+      <rect x="998" y="61" width="14" height="30"/><rect x="1032" y="61" width="14" height="30"/><rect x="1066" y="61" width="14" height="30"/>
+      <rect x="1110" y="72" width="14" height="19"/><rect x="1144" y="61" width="14" height="30"/>
+    </g>
+    <g class="gold"><ellipse cx="1090" cy="100" rx="10" ry="5"/><ellipse cx="1106" cy="104" rx="9" ry="4.5"/></g>
+  </svg>
+  <div class="floor">
+    <p>Contract <code id="ca">not live yet</code></p>
+    <p>$SINK is a memecoin on Ink. Not financial advice. Rewards come only from trading fees and aren't guaranteed. We will never ask you to connect a wallet or claim anything.</p>
+    <p><a id="x-foot" href="#">X</a> <a id="gh-foot" href="#">GitHub</a></p>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script src="feed.js"></script>
+<script src="assets/octopus.js"></script>
+<script src="assets/octi.js"></script>
+<script src="assets/fx.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

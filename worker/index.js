@@ -14,7 +14,10 @@ export default {
     const url = new URL(request.url);
     let path;
     try { path = decodeURIComponent(url.pathname); } catch { return notFound(); }
-    if (path.endsWith("/")) path += "index.html";
+    if (path === "/" || path === "/index") path = "/index.html";
+    else if (path.endsWith("/")) path = path.slice(0, -1);
+    // clean page links: /seafloor serves seafloor.html
+    if (!/\.[a-z0-9]+$/i.test(path.split("/").pop())) path += ".html";
     const ext = (path.split("/").pop().split(".")[1] || "").toLowerCase();
     if (path.includes("..") || path.includes("/.") || !TYPES[ext] || BLOCKED.some((b) => path.startsWith(b))) return notFound();
 

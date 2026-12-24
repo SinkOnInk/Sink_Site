@@ -45,7 +45,9 @@ To use your own domain later: Cloudflare dashboard → Workers & Pages → sink-
 
 | File | What it is |
 |---|---|
-| `index.html` | the page |
+| `index.html` | Home: the Octi-Agent, wordmark, Buy and Descend |
+| `seafloor.html` | The Seafloor: live depth, transmissions, sink log, Sonar Boosts (sinkit.fun/seafloor) |
+| `how.html` | How it works: steps, fee split, staying safe (sinkit.fun/how) |
 | `styles.css` | look and zone palettes |
 | `app.js` | chain reads and rendering |
 | `config.js` | addresses, links, zone thresholds |
